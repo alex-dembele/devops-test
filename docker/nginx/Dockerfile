@@ -1,7 +1,7 @@
 # Nginx front. Serves /static and proxies the rest to PHP-FPM.
 #   docker build -f docker/nginx/Dockerfile .
 
-FROM nginx:1.28-alpine
+FROM nginx:1.31-alpine
 
 # Cloud Run sets PORT. PHP-FPM runs as a sidecar on localhost.
 ENV PORT=8080 \
