@@ -37,6 +37,7 @@ terraform/            main stack, one state per environment
 .github/workflows/    CI/CD
 cloudbuild.yaml       optional Cloud Build config
 scripts/              get-public-ip.sh
+Makefile              shortcuts: make up, make test, make plan ENV=prod
 ```
 
 ## Run it locally
