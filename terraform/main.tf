@@ -11,6 +11,8 @@ locals {
     managed_by  = "terraform"
   }
 
+  static_bucket = coalesce(var.static_bucket_name, "${var.project_id}-${local.name}-static")
+
   # Created by the bootstrap stack.
   runtime_sa = "${var.app_name}-run-${var.environment}@${var.project_id}.iam.gserviceaccount.com"
 }
@@ -34,7 +36,7 @@ module "static" {
   source = "./modules/static_bucket"
 
   project_id    = var.project_id
-  name          = var.static_bucket_name
+  name          = local.static_bucket
   location      = var.region
   force_destroy = !var.deletion_protection
   labels        = local.labels

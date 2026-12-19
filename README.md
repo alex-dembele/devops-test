@@ -97,12 +97,15 @@ No service account key is created anywhere. GitHub gets a short-lived token thro
 
 ### 3. Environment settings
 
-Edit `terraform/environments/dev.tfvars` and `prod.tfvars` (project id, bucket name, DB tier...). The state bucket name in `*.gcs.tfbackend` is overridden by CI, but fix it too if you run Terraform by hand.
+`terraform/environments/dev.tfvars` and `prod.tfvars` hold what differs per environment (DB tier, HA, instance count...). The project id is not in there on purpose: a `-var-file` value beats `TF_VAR_*`, so CI could not override it. The static bucket name defaults to `<project>-devops-app-<env>-static`.
 
-The DB password is never written in a tfvars file. Pass it as an env var:
+The state bucket name in `*.gcs.tfbackend` is overridden by CI, but fix it if you run Terraform by hand.
+
+Project and DB password come from env vars:
 
 ```bash
-export TF_VAR_db_password='...'
+export TF_VAR_project_id=my-project
+export TF_VAR_db_password='...'   # never in a tfvars file
 ```
 
 ### 4. Deploy

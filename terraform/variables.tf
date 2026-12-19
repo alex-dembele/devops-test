@@ -57,7 +57,9 @@ variable "db_availability_type" {
 }
 
 variable "static_bucket_name" {
-  type = string
+  description = "Defaults to <project>-<app>-<env>-static."
+  type        = string
+  default     = null
 }
 
 variable "domain" {
