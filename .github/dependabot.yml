@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /app
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directories: ["/docker/php-fpm", "/docker/nginx"]
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directories: ["/terraform", "/terraform/bootstrap"]
+    schedule:
+      interval: monthly
