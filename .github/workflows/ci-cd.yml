@@ -1,0 +1,107 @@
+name: CI/CD
+
+# PRs: tests + terraform checks only.
+# Push to main: build, push, deploy dev, then prod after approval.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+  REGISTRY: ${{ vars.GCP_REGION || 'europe-west1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/devops-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: Unit tests
+        run: vendor/bin/phpunit --testsuite unit
+
+      # Same stack as prod (nginx -> php-fpm -> mysql), run with compose.
+      - name: Start local stack
+        working-directory: .
+        run: docker compose up -d --build --wait
+        env:
+          DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || 'ci-only' }}
+
+      - name: Integration tests
+        run: vendor/bin/phpunit --testsuite integration
+        env:
+          APP_URL: http://localhost:8080
+
+      - name: Stack logs on failure
+        if: failure()
+        working-directory: .
+        run: docker compose logs
+
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+
+      - run: terraform fmt -check -recursive terraform
+
+      - name: Validate
+        run: |
+          for dir in terraform terraform/bootstrap; do
+            terraform -chdir=$dir init -backend=false -input=false
+            terraform -chdir=$dir validate
+          done
+
+  build:
+    needs: [test, terraform-check]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for Workload Identity Federation
+    outputs:
+      php_image: ${{ steps.tags.outputs.php }}
+      nginx_image: ${{ steps.tags.outputs.nginx }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: tags
+        run: |
+          echo "php=$REGISTRY/php-fpm:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "nginx=$REGISTRY/nginx:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_CI_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push with Docker
+        if: vars.USE_CLOUD_BUILD != 'true'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f docker/php-fpm/Dockerfile -t "${{ steps.tags.outputs.php }}" .
+          docker build -f docker/nginx/Dockerfile -t "${{ steps.tags.outputs.nginx }}" .
+          docker push "${{ steps.tags.outputs.php }}"
+          docker push "${{ steps.tags.outputs.nginx }}"
