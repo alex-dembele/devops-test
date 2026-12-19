@@ -105,3 +105,28 @@ jobs:
           docker build -f docker/nginx/Dockerfile -t "${{ steps.tags.outputs.nginx }}" .
           docker push "${{ steps.tags.outputs.php }}"
           docker push "${{ steps.tags.outputs.nginx }}"
+
+  deploy-dev:
+    needs: build
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: dev
+      php_image: ${{ needs.build.outputs.php_image }}
+      nginx_image: ${{ needs.build.outputs.nginx_image }}
+    secrets: inherit
+
+  # Same images as dev. Add a required reviewer on the "prod" environment.
+  deploy-prod:
+    needs: [build, deploy-dev]
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: prod
+      php_image: ${{ needs.build.outputs.php_image }}
+      nginx_image: ${{ needs.build.outputs.nginx_image }}
+    secrets: inherit
