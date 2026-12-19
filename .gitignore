@@ -1,0 +1,33 @@
+# PHP
+app/vendor/
+.phpunit.cache/
+.phpunit.result.cache
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Real tfvars hold secrets. Only the committed examples are safe.
+*.auto.tfvars
+secrets.tfvars
+
+# Script logs
+logs/
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
