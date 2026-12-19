@@ -1,0 +1,7 @@
+project_id        = "my-gcp-project"
+region            = "europe-west1"
+github_repository = "alex-dembele/devops-test"
+
+# create_project  = true
+# billing_account = "XXXXXX-XXXXXX-XXXXXX"
+# org_id          = "123456789"
