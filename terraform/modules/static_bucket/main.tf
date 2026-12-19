@@ -1,6 +1,3 @@
-# Bucket for static files, served by the load balancer (backend bucket + CDN).
-# https://cloud.google.com/storage/docs/hosting-static-website
-
 resource "google_storage_bucket" "this" {
   project                     = var.project_id
   name                        = var.name
@@ -13,7 +10,6 @@ resource "google_storage_bucket" "this" {
     enabled = true
   }
 
-  # Drop old versions after 30 days.
   lifecycle_rule {
     condition {
       days_since_noncurrent_time = 30
@@ -24,8 +20,7 @@ resource "google_storage_bucket" "this" {
   }
 }
 
-# Static assets are public by design.
-# https://cloud.google.com/storage/docs/access-control/making-data-public
+# needed for the LB backend bucket, and it's only css/images anyway
 resource "google_storage_bucket_iam_member" "public_read" {
   count = var.public_read ? 1 : 0
 

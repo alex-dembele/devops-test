@@ -1,5 +1,5 @@
-# Cloud Run service with two containers sharing localhost:
-#   nginx (ingress, :8080) -> php-fpm sidecar (:9000)
+# nginx is the ingress container, php-fpm runs next to it as a sidecar and
+# they talk over localhost:9000.
 # https://cloud.google.com/run/docs/deploying#sidecars
 
 resource "google_cloud_run_v2_service" "this" {
@@ -18,7 +18,7 @@ resource "google_cloud_run_v2_service" "this" {
       max_instance_count = var.max_instances
     }
 
-    # Mounts the Cloud SQL socket at /cloudsql/<connection_name>.
+    # gives /cloudsql/<connection_name> inside the container
     # https://cloud.google.com/sql/docs/mysql/connect-run
     volumes {
       name = "cloudsql"
@@ -63,7 +63,6 @@ resource "google_cloud_run_v2_service" "this" {
         }
       }
 
-      # Secrets come from Secret Manager, never plain env.
       dynamic "env" {
         for_each = var.secret_env
         content {
@@ -82,7 +81,8 @@ resource "google_cloud_run_v2_service" "this" {
         mount_path = "/cloudsql"
       }
 
-      # Sidecars need a probe so nginx waits for them.
+      # Without a probe here, depends_on on the nginx side has nothing to
+      # wait for and nginx can start before php-fpm listens.
       startup_probe {
         tcp_socket {
           port = 9000

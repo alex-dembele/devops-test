@@ -182,4 +182,16 @@ Cloud Run itself has no dedicated IP. If no LB is found, the script resolves the
 - DB migrations as a step in the pipeline
 - Secret rotation for the DB password, or IAM database authentication
 
+## GCP docs I used
+
+- Cloud Run sidecars: https://cloud.google.com/run/docs/deploying#sidecars
+- Cloud Run secrets: https://cloud.google.com/run/docs/configuring/services/secrets
+- Cloud SQL from Cloud Run: https://cloud.google.com/sql/docs/mysql/connect-run
+- Cloud SQL backups and PITR: https://cloud.google.com/sql/docs/mysql/backup-recovery/backups
+- LB with serverless NEGs: https://cloud.google.com/load-balancing/docs/https/setup-global-ext-https-serverless
+- Cloud CDN with a bucket: https://cloud.google.com/cdn/docs/setting-up-cdn-with-bucket
+- Workload Identity Federation for CI: https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines
+- GCR to Artifact Registry: https://cloud.google.com/artifact-registry/docs/transition/transition-from-gcr
+- GCS backend for Terraform: https://developer.hashicorp.com/terraform/language/backend/gcs
+
 See also [dr.md](dr.md) for the disaster recovery plan and [extra.md](extra.md) for the extras.

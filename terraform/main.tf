@@ -13,7 +13,7 @@ locals {
 
   static_bucket = coalesce(var.static_bucket_name, "${var.project_id}-${local.name}-static")
 
-  # Created by the bootstrap stack.
+  # comes from bootstrap
   runtime_sa = "${var.app_name}-run-${var.environment}@${var.project_id}.iam.gserviceaccount.com"
 }
 
@@ -42,8 +42,7 @@ module "static" {
   labels        = local.labels
 }
 
-# DB password lives in Secret Manager, Cloud Run reads it at startup.
-# https://cloud.google.com/run/docs/configuring/services/secrets
+# Cloud Run reads it at startup, so it never shows up in the service config.
 resource "google_secret_manager_secret" "db_password" {
   project   = var.project_id
   secret_id = "${local.name}-db-password"

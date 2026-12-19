@@ -1,6 +1,3 @@
-# Cloud SQL for MySQL, reusable across environments.
-# https://cloud.google.com/sql/docs/mysql/create-instance
-
 resource "google_sql_database_instance" "this" {
   project             = var.project_id
   name                = var.instance_name
@@ -15,7 +12,6 @@ resource "google_sql_database_instance" "this" {
     disk_autoresize   = true
     disk_size         = var.disk_size_gb
 
-    # https://cloud.google.com/sql/docs/mysql/backup-recovery/backups
     backup_configuration {
       enabled            = true
       binary_log_enabled = true # needed for point-in-time recovery
@@ -26,9 +22,8 @@ resource "google_sql_database_instance" "this" {
       transaction_log_retention_days = 7
     }
 
-    # Public IP but no authorized networks: only the Cloud SQL connector
-    # (IAM + mTLS) can connect. See README for the private IP option.
-    # https://cloud.google.com/sql/docs/mysql/connect-run
+    # Public IP with no authorized networks, so only the Cloud SQL
+    # connector gets in. Private IP would be better, see README.
     ip_configuration {
       ipv4_enabled = true
       ssl_mode     = "ENCRYPTED_ONLY"

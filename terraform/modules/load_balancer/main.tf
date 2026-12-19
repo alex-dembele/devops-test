@@ -1,6 +1,4 @@
-# Global external Application Load Balancer.
-#   /static/* -> GCS backend bucket (CDN)
-#   /*        -> serverless NEG -> Cloud Run
+# /static/* goes to the bucket (CDN), everything else to Cloud Run.
 # https://cloud.google.com/load-balancing/docs/https/setup-global-ext-https-serverless
 
 locals {
@@ -12,7 +10,6 @@ resource "google_compute_global_address" "this" {
   name    = "${var.name}-ip"
 }
 
-# https://cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts
 resource "google_compute_region_network_endpoint_group" "run" {
   project               = var.project_id
   name                  = "${var.name}-neg"
@@ -40,7 +37,6 @@ resource "google_compute_backend_service" "run" {
   }
 }
 
-# https://cloud.google.com/cdn/docs/setting-up-cdn-with-bucket
 resource "google_compute_backend_bucket" "static" {
   project     = var.project_id
   name        = "${var.name}-static"

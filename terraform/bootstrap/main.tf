@@ -1,5 +1,4 @@
-# One-time setup, run by an admin with local state.
-# Creates what the main stack and CI need before they can run.
+# Run once by hand, local state. The main stack and CI can't work before this.
 
 module "project" {
   source = "../modules/project"
@@ -15,7 +14,6 @@ locals {
   project_id = module.project.project_id
 }
 
-# Remote state bucket for the main stack.
 # https://developer.hashicorp.com/terraform/language/backend/gcs
 resource "google_storage_bucket" "tfstate" {
   project                     = local.project_id
@@ -29,7 +27,7 @@ resource "google_storage_bucket" "tfstate" {
   }
 }
 
-# Docker images. GCR is shut down, Artifact Registry replaces it.
+# GCR is shut down, so Artifact Registry.
 # https://cloud.google.com/artifact-registry/docs/transition/transition-from-gcr
 resource "google_artifact_registry_repository" "images" {
   project       = local.project_id
@@ -45,8 +43,6 @@ resource "google_artifact_registry_repository" "images" {
     }
   }
 }
-
-# one runtime SA per env
 
 resource "google_service_account" "runtime" {
   for_each = toset(var.environments)
@@ -64,8 +60,7 @@ resource "google_project_iam_member" "runtime_sql" {
   member  = "serviceAccount:${each.value.email}"
 }
 
-# GitHub Actions auth through Workload Identity Federation.
-# No JSON key is ever created.
+# CI logs in with Workload Identity Federation, no JSON key anywhere.
 # https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines
 
 resource "google_service_account" "ci" {
@@ -82,7 +77,7 @@ resource "google_project_iam_member" "ci" {
   member  = "serviceAccount:${google_service_account.ci.email}"
 }
 
-# CI deploys Cloud Run with the runtime SAs, so it must be able to act as them.
+# deploying a service that runs as SA X requires actAs on X
 resource "google_service_account_iam_member" "ci_act_as_runtime" {
   for_each = google_service_account.runtime
 
