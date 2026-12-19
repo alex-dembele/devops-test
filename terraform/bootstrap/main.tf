@@ -46,7 +46,7 @@ resource "google_artifact_registry_repository" "images" {
   }
 }
 
-# --- Runtime identity, one per environment ---
+# one runtime SA per env
 
 resource "google_service_account" "runtime" {
   for_each = toset(var.environments)
@@ -64,7 +64,7 @@ resource "google_project_iam_member" "runtime_sql" {
   member  = "serviceAccount:${each.value.email}"
 }
 
-# --- CI identity: GitHub Actions via Workload Identity Federation ---
+# GitHub Actions auth through Workload Identity Federation.
 # No JSON key is ever created.
 # https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines
 

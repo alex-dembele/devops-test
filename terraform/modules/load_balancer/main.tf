@@ -69,7 +69,7 @@ resource "google_compute_url_map" "this" {
   }
 }
 
-# --- HTTPS, only when a domain is set ---
+# HTTPS only if a domain is given
 
 resource "google_compute_managed_ssl_certificate" "this" {
   count   = local.https ? 1 : 0
@@ -99,7 +99,7 @@ resource "google_compute_global_forwarding_rule" "https" {
   target                = google_compute_target_https_proxy.this[0].id
 }
 
-# --- HTTP: serves the app, or redirects to HTTPS when a domain is set ---
+# port 80: the app itself, or a redirect once HTTPS is on
 
 resource "google_compute_url_map" "redirect" {
   count   = local.https ? 1 : 0

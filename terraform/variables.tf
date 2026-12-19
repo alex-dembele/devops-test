@@ -21,7 +21,7 @@ variable "environment" {
   }
 }
 
-# --- Images, set by CI with the git SHA tag ---
+# set by CI, tagged with the commit sha
 
 variable "php_image" {
   type = string
@@ -30,8 +30,6 @@ variable "php_image" {
 variable "nginx_image" {
   type = string
 }
-
-# --- Database ---
 
 variable "db_name" {
   type    = string
@@ -58,8 +56,6 @@ variable "db_availability_type" {
   default = "ZONAL"
 }
 
-# --- Storage / LB ---
-
 variable "static_bucket_name" {
   type = string
 }
@@ -69,8 +65,6 @@ variable "domain" {
   type        = string
   default     = null
 }
-
-# --- Cloud Run ---
 
 variable "min_instances" {
   type    = number
