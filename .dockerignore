@@ -1,0 +1,9 @@
+.git
+.github
+terraform
+scripts
+logs
+docs
+*.md
+app/vendor
+app/.phpunit.cache
