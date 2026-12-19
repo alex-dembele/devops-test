@@ -74,7 +74,8 @@ jobs:
 
   build:
     needs: [test, terraform-check]
-    if: github.event_name != 'pull_request'
+    # skipped until the GCP setup from the README is done
+    if: github.event_name != 'pull_request' && vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
