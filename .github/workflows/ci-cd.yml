@@ -106,6 +106,12 @@ jobs:
           docker push "${{ steps.tags.outputs.php }}"
           docker push "${{ steps.tags.outputs.nginx }}"
 
+      - name: Build and push with Cloud Build
+        if: vars.USE_CLOUD_BUILD == 'true'
+        run: |
+          gcloud builds submit --config cloudbuild.yaml --region "$REGION" \
+            --substitutions=_PHP_IMAGE=${{ steps.tags.outputs.php }},_NGINX_IMAGE=${{ steps.tags.outputs.nginx }}
+
   deploy-dev:
     needs: build
     uses: ./.github/workflows/deploy.yml

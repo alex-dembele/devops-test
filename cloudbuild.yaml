@@ -1,0 +1,23 @@
+# Builds both images on Cloud Build instead of the GitHub runner.
+# Used by CI when the repo variable USE_CLOUD_BUILD is "true".
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_PHP_IMAGE=...,_NGINX_IMAGE=...
+# https://cloud.google.com/build/docs/build-push-docker-image
+
+steps:
+  - id: php-fpm
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "docker/php-fpm/Dockerfile", "-t", "${_PHP_IMAGE}", "."]
+
+  - id: nginx
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "docker/nginx/Dockerfile", "-t", "${_NGINX_IMAGE}", "."]
+    waitFor: ["-"] # run in parallel with php-fpm
+
+# Pushed to Artifact Registry once all steps pass.
+images:
+  - ${_PHP_IMAGE}
+  - ${_NGINX_IMAGE}
+
+options:
+  logging: CLOUD_LOGGING_ONLY
