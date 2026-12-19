@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -83,7 +83,7 @@ jobs:
       php_image: ${{ steps.tags.outputs.php }}
       nginx_image: ${{ steps.tags.outputs.nginx }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - id: tags
         run: |
