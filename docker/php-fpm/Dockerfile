@@ -9,7 +9,7 @@ RUN composer install --no-dev --no-interaction --prefer-dist --no-autoloader \
 COPY app/ ./
 RUN composer dump-autoload --no-dev --optimize
 
-FROM php:8.4-fpm-alpine
+FROM php:8.6-fpm-alpine
 RUN docker-php-ext-install pdo_mysql opcache \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php-fpm/zz-app.conf /usr/local/etc/php-fpm.d/zz-app.conf
